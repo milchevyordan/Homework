@@ -1,3 +1,6 @@
+import warnings
+warnings.filterwarnings("ignore", message=".*Using `httpx` with `starlette.testclient` is deprecated.*")
+
 from unittest.mock import patch
 from fastapi.testclient import TestClient
 from main import app
@@ -60,7 +63,6 @@ def test_get_user_rate_limit(mock_get_user_data):
 
 
 def test_github_user_language_tie_breaking():
-    # Test that ties are broken alphabetically
     user = GitHubUser(
         "testuser",
         repos=[
@@ -70,7 +72,6 @@ def test_github_user_language_tie_breaking():
             {"name": "r4", "language": "AlphaLang"},
         ],
     )
-    # Both AlphaLang and BetaLang have count 2. Alphabetically AlphaLang should come first.
     assert user.get_most_used_language() == "AlphaLang"
     all_langs = user.get_all_languages()
     assert all_langs[0] == "AlphaLang"
@@ -83,5 +84,4 @@ def test_github_user_empty_states():
     assert user.has_repos is False
     assert user.get_most_used_language() is None
     d = user.to_dict()
-    assert "followers" in d["messages"]
-    assert "repos" in d["messages"]
+    assert "messages" not in d

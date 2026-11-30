@@ -9,7 +9,7 @@ cd backend
 uvicorn main:app --reload
 
 run tests with
-python3 -m pytest
+python3 -m pytest --verbose
 
 
 how data flows when you enter a username and click Search:

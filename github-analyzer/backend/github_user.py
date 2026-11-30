@@ -51,7 +51,6 @@ class GitHubUser:
         counts = self.get_language_counts()
         if not counts:
             return None
-        # Sort explicitly by count descending, then language name ascending, and pick the first
         sorted_languages = sorted(counts.items(), key=lambda item: (-item[1], item[0]))
         return sorted_languages[0][0]
 
@@ -62,14 +61,6 @@ class GitHubUser:
 
     def to_dict(self) -> Dict[str, Any]:
         counts = self.get_language_counts()
-        messages: Dict[str, str] = {}
-        if not self.has_followers:
-            messages["followers"] = f"{self.username} does not have any followers yet."
-        if not self.has_repos:
-            messages["repos"] = f"{self.username} does not have any public repositories."
-        elif not counts:
-            messages["languages"] = f"None of {self.username}'s repositories have a detected language."
-
         return {
             "username": self.username,
             "name": self.name,
@@ -80,5 +71,4 @@ class GitHubUser:
             "repo_count": len(self.repos),
             "most_used_language": self.get_most_used_language(),
             "languages": [{"name": lang, "count": counts[lang]} for lang in self.get_all_languages()],
-            "messages": messages,
         }
