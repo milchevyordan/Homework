@@ -1,11 +1,11 @@
+from typing import Any, Dict
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
 from github_api import GitHubAPIError, get_user_data, get_user_repos
 from github_user import GitHubUser
 
-
-app = FastAPI()
+app: FastAPI = FastAPI()
 
 app.add_middleware(
     CORSMiddleware,
@@ -16,7 +16,7 @@ app.add_middleware(
 
 
 @app.get("/api/user")
-def get_user(username: str):
+def get_user(username: str) -> Dict[str, Any]:
     """
     Return followers, repos, most used language and all languages for a GitHub user.
     .strip removes spaces
@@ -27,10 +27,10 @@ def get_user(username: str):
 
     try:
         user_data = get_user_data(username)
-        if user_data is None:
-            raise HTTPException(status_code=404, detail=f"GitHub user '{username}' does not exist.")
-        repos = get_user_repos(username) or []
+        repos = get_user_repos(username)
     except GitHubAPIError as exc:
+        if exc.status_code == 404:
+            raise HTTPException(status_code=404, detail=f"GitHub user '{username}' does not exist.")
         raise HTTPException(status_code=exc.status_code, detail=exc.message)
 
     return GitHubUser.from_api(user_data, repos).to_dict()

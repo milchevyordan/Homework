@@ -7,3 +7,6 @@ pip install -r requirements.txt
 
 cd backend
 uvicorn main:app --reload
+
+run tests with
+python3 -m pytest
