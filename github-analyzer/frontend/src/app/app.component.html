@@ -26,6 +26,9 @@
         <div class="stat">
             <div class="label">Followers</div>
             <div class="value">{{ data.followers }}</div>
+            @if (data.messages.followers) {
+                <div class="meta-notice">{{ data.messages.followers }}</div>
+            }
         </div>
         <div class="stat">
             <div class="label">Public repositories</div>
@@ -36,9 +39,6 @@
             <div class="value">{{ data.most_used_language || '—' }}</div>
         </div>
     </div>
-    @if (data.messages.followers) {
-        <p class="notice">{{ data.messages.followers }}</p>
-    }
 
     <h3>Technologies used</h3>
     @if (data.languages.length) {
