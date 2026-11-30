@@ -1,3 +1,4 @@
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { provideHttpClient } from '@angular/common/http';
@@ -37,7 +38,6 @@ describe('AppComponent', () => {
                 { name: 'site', language: null, url: '#', description: null, stars: 0, fork: false },
             ],
             languages: [{ name: 'Ruby', count: 1 }],
-            messages: {},
         });
         await fixture.whenStable();
         const text = (fixture.nativeElement as HTMLElement).textContent!;
@@ -52,10 +52,6 @@ describe('AppComponent', () => {
         httpMock.expectOne(`${API}?username=empty`).flush({
             username: 'empty', name: null, avatar_url: null, profile_url: null,
             followers: 0, repo_count: 0, most_used_language: null, repos: [], languages: [],
-            messages: {
-                followers: 'empty does not have any followers yet.',
-                repos: 'empty does not have any public repositories.',
-            },
         });
         await fixture.whenStable();
         const text = (fixture.nativeElement as HTMLElement).textContent!;

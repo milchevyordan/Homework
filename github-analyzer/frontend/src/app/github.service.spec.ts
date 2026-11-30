@@ -1,3 +1,4 @@
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
@@ -38,7 +39,6 @@ describe('GithubService', () => {
             repo_count: 0,
             most_used_language: null,
             languages: [],
-            messages: {},
         };
 
         service.getUser('octocat').subscribe((data) => {

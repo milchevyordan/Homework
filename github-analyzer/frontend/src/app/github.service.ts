@@ -27,7 +27,6 @@ export interface GithubUserResponse {
     repo_count: number;
     most_used_language: string | null;
     languages: Language[];
-    messages: { followers?: string; repos?: string; languages?: string };
 }
 
 
