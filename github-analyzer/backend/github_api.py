@@ -1,39 +1,37 @@
 import os
-
+from typing import Any, Dict, List, Optional
 import requests
 
-
-BASE_URL = "https://api.github.com"
-TIMEOUT = 10
-PER_PAGE = 100
+BASE_URL: str = "https://api.github.com"
+TIMEOUT: int = 10
+PER_PAGE: int = 100
 
 
 class GitHubAPIError(Exception):
     """Raised when GitHub responds with something other than success / not found."""
 
-    def __init__(self, message, status_code=502):
+    def __init__(self, message: str, status_code: int = 502) -> None:
         super().__init__(message)
         self.message = message
         self.status_code = status_code
 
 
-def _headers():
+def _headers() -> Dict[str, str]:
     headers = {"Accept": "application/vnd.github+json"}
-    # Optional: set GITHUB_TOKEN to raise the rate limit from 60 to 5000 requests/hour.
     token = os.getenv("GITHUB_TOKEN")
     if token:
         headers["Authorization"] = f"Bearer {token}"
     return headers
 
 
-def _get(url, params=None):
+def _get(url: str, params: Optional[Dict[str, Any]] = None) -> Any:
     try:
         response = requests.get(url, headers=_headers(), params=params, timeout=TIMEOUT)
     except requests.RequestException as exc:
         raise GitHubAPIError(f"Could not reach GitHub: {exc}") from exc
 
     if response.status_code == 404:
-        return None
+        raise GitHubAPIError("GitHub user does not exist.", status_code=404)
     if response.status_code in (403, 429) and response.headers.get("X-RateLimit-Remaining") == "0":
         raise GitHubAPIError(
             "GitHub API rate limit exceeded. Please try again later.", status_code=429
@@ -43,27 +41,32 @@ def _get(url, params=None):
     return response.json()
 
 
-def get_user_data(username):
+def get_user_data(username: str) -> Dict[str, Any]:
     """
-    Call the GitHub API and return a dict with the user's data, or None if the user does not exist.
+    Call the GitHub API and return a dict with the user's data.
     """
     return _get(f"{BASE_URL}/users/{username}")
 
 
-def get_user_repos(username):
+def get_user_repos(username: str) -> List[Dict[str, Any]]:
     """
     Call the GitHub API and return a list of dicts (repo name, language/technology),
-    or None if the user does not exist. Follows pagination so all public repos are returned.
+    following pagination so all public repos are returned.
     """
-    repos = []
-    page = 1
+    repos: List[Dict[str, Any]] = []
+    page: int = 1
     while True:
-        data = _get(
-            f"{BASE_URL}/users/{username}/repos",
-            params={"per_page": PER_PAGE, "page": page, "sort": "updated"},
-        )
-        if data is None:
-            return None if page == 1 else repos
+        try:
+            data = _get(
+                f"{BASE_URL}/users/{username}/repos",
+                params={"per_page": PER_PAGE, "page": page, "sort": "updated"},
+            )
+        except GitHubAPIError as exc:
+            if exc.status_code == 404 and page > 1:
+                break
+            raise
+        if not data:
+            break
 
         repos.extend(
             {
@@ -78,5 +81,6 @@ def get_user_repos(username):
         )
 
         if len(data) < PER_PAGE:
-            return repos
+            break
         page += 1
+    return repos

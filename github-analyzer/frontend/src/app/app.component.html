@@ -26,6 +26,9 @@
         <div class="stat">
             <div class="label">Followers</div>
             <div class="value">{{ data.followers }}</div>
+            @if (data.followers === 0) {
+                <div class="meta-notice">{{ data.username }} does not have any followers yet.</div>
+            }
         </div>
         <div class="stat">
             <div class="label">Public repositories</div>
@@ -36,23 +39,20 @@
             <div class="value">{{ data.most_used_language || '—' }}</div>
         </div>
     </div>
-    @if (data.messages.followers) {
-        <p class="notice">{{ data.messages.followers }}</p>
-    }
 
     <h3>Technologies used</h3>
-    @if (data.languages.length) {
+    @if (data.languages.length > 0) {
         <ul class="tags">
             @for (lang of data.languages; track lang.name) {
                 <li>{{ lang.name }} ({{ lang.count }})</li>
             }
         </ul>
     } @else {
-        <p class="notice">{{ data.messages.languages || data.messages.repos || 'No technologies found.' }}</p>
+        <p class="notice">None of {{ data.username }}'s repositories have a detected language.</p>
     }
 
     <h3>Repositories</h3>
-    @if (data.repos.length) {
+    @if (data.repos.length > 0) {
         <ul class="repos">
             @for (repo of data.repos; track repo.name) {
                 <li>
@@ -68,7 +68,7 @@
             }
         </ul>
     } @else {
-        <p class="notice">{{ data.messages.repos }}</p>
+        <p class="notice">{{ data.username }} does not have any public repositories.</p>
     }
 }
 
